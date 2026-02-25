@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:15
+    # เพิ่ม command เพื่อบังคับให้ใช้วิธีเช็ครหัสผ่านแบบ scram-sha-256 (ปลอดภัยที่สุด)
+    command: ["postgres", "-c", "password_encryption=scram-sha-256"]
+    environment:
+      - POSTGRES_PASSWORD_FILE=/run/secrets/db_pass
+      - POSTGRES_USER_FILE=/run/secrets/db_user
+      # กำหนดให้การต่อจาก "ทุกที่" ต้องใช้รหัสผ่าน (md5 หรือ scram-sha-256)
+      - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=scram-sha-256
+    ports:
+      - "5432:5432"
+    secrets:
+      - db_pass
+      - db_user
+
+secrets:
+  db_pass:
+    file: ./.secretpassword
+  db_user:
+    file: ./.secretusername
